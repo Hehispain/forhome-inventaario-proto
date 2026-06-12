@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for home oy · Inventaariojärjestelmä — PROTOTYYPPI</title>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#fffdfa; --ink:#5c5145; --muted:#998e80;
+    --brand:#98826c; --brand-soft:#efe8dd; --green:#739264; --green-soft:#e4ecdd;
+    --red:#a8453a; --red-soft:#f6e2df; --amber:#a3742c; --amber-soft:#f5ecd9;
+    --border:#e5ddd1; --radius:12px;
+    --logo-cream:#f1efeb; --logo-brown:#5d4f43;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .proto-banner{background:#1a1d21;color:#fff;text-align:center;font-size:13px;padding:6px 12px}
+  .proto-banner b{color:#fbbf24}
+  header{background:var(--card);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;font-family:Georgia,"Times New Roman",serif;color:var(--logo-brown)}
+  .logo-mark{width:44px;height:44px}
+  .logo-mark svg{width:100%;height:100%}
+  .logo small{display:block;font-weight:400;font-size:11px;color:var(--muted);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  nav button{border:none;background:none;padding:8px 13px;border-radius:8px;font-size:14px;cursor:pointer;color:var(--muted);font-weight:500}
+  nav button.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  nav button:hover{background:var(--bg)}
+  main{max-width:1100px;margin:0 auto;padding:24px 20px 80px}
+  .view{display:none}
+  .view.active{display:block}
+  h1{font-size:24px;margin:0 0 4px}
+  .lead{color:var(--muted);margin:0 0 22px;max-width:720px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .card h2{margin:0 0 6px;font-size:17px}
+  .card .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .btn{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:9px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--border)}
+  .btn.green{background:var(--green)}
+  .btn.red{background:var(--red)}
+  .btn.small{padding:6px 12px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:default}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--border)}
+  td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  td input[type=text]{width:100%;border:1px solid transparent;background:transparent;font:inherit;padding:4px 6px;border-radius:6px}
+  td input[type=text]:hover{border-color:var(--border)}
+  td input[type=text]:focus{border-color:var(--brand);background:#fff;outline:none}
+  .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+  .badge.store{background:var(--brand-soft);color:var(--brand)}
+  .badge.sold{background:var(--green-soft);color:var(--green)}
+  .badge.missing{background:var(--red-soft);color:var(--red)}
+  .badge.warn{background:var(--amber-soft);color:var(--amber)}
+  .badge.gray{background:#eef0f3;color:var(--muted)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  select,input[type=number]{font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;flex:1;min-width:130px}
+  .stat .num{font-size:26px;font-weight:700}
+  .stat .lbl{font-size:12px;color:var(--muted)}
+  /* drop zone */
+  .drop{border:2px dashed var(--border);border-radius:var(--radius);padding:36px;text-align:center;color:var(--muted);background:#fafbfc}
+  .drop .big{font-size:34px}
+  .progressbar{height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin:14px 0}
+  .progressbar>div{height:100%;background:var(--brand);width:0%;transition:width .3s;border-radius:99px}
+  /* phone mock */
+  .phone{width:330px;max-width:100%;margin:0 auto;background:#0c0e12;border-radius:34px;padding:14px 12px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+  .phone .screen{background:#fff;border-radius:24px;overflow:hidden;min-height:560px;display:flex;flex-direction:column;position:relative}
+  .phone .appbar{background:var(--brand);color:#fff;padding:13px 16px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+  .phone .appbar .logo-mini{width:26px;height:26px;display:inline-flex;flex:none}
+  .phone .appbar .logo-mini svg{width:100%;height:100%}
+  .camera{flex:1;background:linear-gradient(160deg,#15181f,#22262f);position:relative;display:flex;align-items:center;justify-content:center;min-height:240px}
+  .scanframe{width:64%;aspect-ratio:1;position:relative}
+  .scanframe i{position:absolute;width:30px;height:30px;border:3px solid #4ade80;border-radius:4px}
+  .scanframe i:nth-child(1){top:0;left:0;border-right:none;border-bottom:none}
+  .scanframe i:nth-child(2){top:0;right:0;border-left:none;border-bottom:none}
+  .scanframe i:nth-child(3){bottom:0;left:0;border-right:none;border-top:none}
+  .scanframe i:nth-child(4){bottom:0;right:0;border-left:none;border-top:none}
+  .scanline{position:absolute;left:6%;width:88%;height:2px;background:#4ade80;box-shadow:0 0 12px #4ade80;animation:scan 2.2s ease-in-out infinite}
+  @keyframes scan{0%,100%{top:8%}50%{top:88%}}
+  .flash-green{animation:flashG .45s}
+  .flash-red{animation:flashR .45s}
+  @keyframes flashG{0%{box-shadow:inset 0 0 0 999px rgba(74,222,128,.55)}100%{box-shadow:none}}
+  @keyframes flashR{0%{box-shadow:inset 0 0 0 999px rgba(248,113,113,.6)}100%{box-shadow:none}}
+  .scanresult{padding:14px 16px;border-top:1px solid var(--border)}
+  .offline-pill{position:absolute;top:54px;left:50%;transform:translateX(-50%);background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:600;padding:4px 12px;border-radius:99px;z-index:5;white-space:nowrap}
+  .toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;user-select:none}
+  .toggle input{display:none}
+  .toggle .tr{width:40px;height:22px;border-radius:99px;background:#cbd2dc;position:relative;transition:.2s}
+  .toggle .tr::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s}
+  .toggle input:checked+.tr{background:var(--green)}
+  .toggle input:checked+.tr::after{left:20px}
+  /* labels */
+  .label-sheet{display:flex;flex-wrap:wrap;gap:6mm;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:8mm}
+  .label{width:38mm;height:38mm;border:0.3mm dashed #c9c0b2;border-radius:1.5mm;padding:1.1mm;display:flex;flex-direction:column;align-items:center;background:#fff;page-break-inside:avoid}
+  .label .lhead{display:flex;align-items:center;gap:1.2mm;width:100%;justify-content:center}
+  .label .llogo{width:4.6mm;height:4.6mm;flex:none}
+  .label .llogo svg{width:100%;height:100%}
+  .label .lfirm{font-size:2.9mm;font-weight:600;letter-spacing:.03em;font-family:Georgia,"Times New Roman",serif;color:var(--logo-brown)}
+  .label .lqr{width:21mm;height:21mm;margin:.8mm 0 .5mm;position:relative}
+  .label .lqr>svg{width:100%;height:100%}
+  .qlogo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  .qlogo span{width:27%;height:27%;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 .4mm #fff}
+  .qlogo svg{width:100%;height:100%}
+  .label .lname{font-size:2.2mm;font-weight:600;text-align:center;line-height:1.2;max-height:5.4mm;overflow:hidden;width:100%}
+  .label .lid{font-size:2.1mm;color:#6b7280;letter-spacing:.06em}
+  @media print{
+    body *{visibility:hidden}
+    #printArea,#printArea *{visibility:visible}
+    #printArea{position:absolute;top:0;left:0}
+    .label-sheet{border:none;padding:0;gap:4mm}
+    .label{border:0.2mm solid #ccc}
+    @page{size:A4;margin:10mm}
+  }
+  /* customer modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-bg.open{display:flex}
+  .prod-photo{width:100%;aspect-ratio:3/4;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;overflow:hidden}
+  .ai-tag{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.92);font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;color:#374151}
+  .step-dot{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+  .step-dot span{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .step-dot b{width:22px;height:22px;border-radius:50%;background:var(--border);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+  .step-dot span.on b{background:var(--brand);color:#fff}
+  .step-dot span.on{color:var(--ink);font-weight:600}
+  .conf-low{background:var(--amber-soft)}
+  .teambox{background:#fafbfc;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:10px}
+  .listline{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:14px}
+  .listline:last-child{border-bottom:none}
+  details summary{cursor:pointer;font-weight:600;padding:6px 0}
+  .clickrow{cursor:pointer}
+  .clickrow:hover{background:#f7f8fa}
+  .flownote{font-size:13px;color:var(--muted);background:#fafbfc;border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="proto-banner"><b>PROTOTYYPPI</b> · Klikkailtava demo — ei oikea järjestelmä. Kaikki data on esimerkkidataa ja tallentuu vain tähän selaimeen.</div>
+<header>
+  <div class="logo">
+    <div class="logo-mark" id="hdrLogo"></div>
+    <div>for home oy <small>Inventaariojärjestelmä</small></div>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main>
+
+<!-- ================= YLEISKUVA ================= -->
+<section class="view" id="view-home">
+  <h1>Miten järjestelmä toimii</h1>
+  <p class="lead">Tämä demo näyttää koko ketjun: erän vastaanotto ja lähetteen luku tekoälyllä → QR-tarrojen tulostus → inventaario kännykällä → myyntien kirjaus → raportit. Klikkaa kortteja tai yläpalkin välilehtiä.</p>
+  <div class="grid2">
+    <div class="card clickrow" onclick="go('receive')"><h2>📦 1. Vastaanotto</h2><p class="hint">Erä saapuu (n. 50 tuotetta, ~50 erää/vuosi). Lähete luetaan tekoälyllä, rivit tarkistetaan ja tuotteet syntyvät kantaan. Osalle tuotteista lisätään kuva, josta tehdään AI-mallikuva.</p></div>
+    <div class="card clickrow" onclick="go('labels')"><h2>🏷️ 2. QR-tarrat</h2><p class="hint">Jokaiselle tuotteelle tulostetaan pieni (n. 3,8 cm) tarra: logo, QR-koodi ja halutessa tuotteen nimi. Tulostus tarra-arkille tai tarratulostimelle.</p></div>
+    <div class="card clickrow" onclick="go('inventory')"><h2>📱 3. Inventaario</h2><p class="hint">Myyntipisteessä (10 kpl) avataan kännykästä "Tee inventaario": kamera auki, skannaa, hyväksy, kamera aukeaa heti uudelleen. Pikatila, offline-tuki ja monta inventoijaa yhtä aikaa.</p></div>
+    <div class="card clickrow" onclick="go('sales')"><h2>💰 4. Myynti</h2><p class="hint">Myynti kirjataan skannaamalla sama QR-koodi kassalla — tuote siirtyy tilaan "myyty" eikä jää inventaariossa puuttuvaksi.</p></div>
+    <div class="card clickrow" onclick="go('products')"><h2>👗 5. Tuotteet & asiakasnäkymä</h2><p class="hint">Kaikki tuotteet, tilat ja sijainnit. Kun <b>asiakas</b> skannaa QR-koodin omalla puhelimellaan, hänelle aukeaa tuotesivu kuvineen ja lisätietoineen.</p></div>
+    <div class="card clickrow" onclick="go('reports')"><h2>📊 6. Raportit</h2><p class="hint">Inventaarion tulos: laskettu / myyty / <b>puuttuu</b> — myyntipisteittäin, puuttuvat listattuna.</p></div>
+  </div>
+</section>
+
+<!-- ================= VASTAANOTTO ================= -->
+<section class="view" id="view-receive">
+  <h1>Vastaanotto</h1>
+  <p class="lead">Uusi erä saapuu Suomeen. Lataa lähete (PDF, kuva tai Excel) — tekoäly poimii tuoterivit, sinä tarkistat ja korjaat, ja järjestelmä luo tuotteet + QR-koodit.</p>
+  <div class="step-dot" id="rcvSteps"></div>
+
+  <div class="card" id="rcvStep1">
+    <h2>Lähetteen lataus</h2>
+    <p class="hint">Demossa käytetään valmista esimerkkilähetettä. Oikeassa järjestelmässä tähän pudotetaan tiedosto tai otetaan kuva puhelimella.</p>
+    <div class="drop">
+      <div class="big">📄</div>
+      <p>Pudota lähete tähän (PDF / kuva / Excel / CSV)</p>
+      <button class="btn" onclick="rcvScan()">Käytä esimerkkilähetettä →</button>
+    </div>
+  </div>
+
+  <div class="card" id="rcvStep2" style="display:none">
+    <h2>Tekoäly lukee lähetettä…</h2>
+    <p class="hint" id="rcvScanMsg">Tunnistetaan asiakirjan rakennetta…</p>
+    <div class="progressbar"><div id="rcvProg"></div></div>
+  </div>
+
+  <div class="card" id="rcvStep3" style="display:none">
+    <h2>Tarkista luetut rivit</h2>
+    <p class="hint">Tekoäly poimi lähetteeltä <b id="rcvCount"></b> riviä. Keltaisella merkityt rivit luettiin epävarmasti — tarkista ne. Voit muokata nimiä, lisätä lisätietoja ja valita näkyykö nimi tarrassa sekä otetaanko tuotteesta kuva.</p>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>#</th><th style="min-width:180px">Tuotteen nimi</th><th style="min-width:160px">Lisätiedot (valinnainen)</th><th>Nimi tarraan</th><th>Kuva + AI-mallikuva</th><th></th></tr></thead>
+      <tbody id="rcvRows"></tbody>
+    </table>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost small" onclick="rcvAddRow()">+ Lisää rivi käsin</button>
+      <span style="flex:1"></span>
+      <button class="btn green" onclick="rcvConfirm()">✓ Hyväksy ja luo tuotteet + QR-koodit</button>
+    </div>
+  </div>
+
+  <div class="card" id="rcvStep4" style="display:none">
+    <h2>✅ Erä vastaanotettu!</h2>
+    <p class="hint" id="rcvDoneMsg"></p>
+    <div class="row">
+      <button class="btn" onclick="go('labels')">🏷️ Tulosta QR-tarrat →</button>
+      <button class="btn ghost" onclick="go('products')">Katso tuotteet</button>
+      <button class="btn ghost" onclick="rcvReset()">Vastaanota uusi erä</button>
+    </div>
+  </div>
+  <div class="flownote">💡 Kuvallisille tuotteille: vastaanotossa otetaan tuotekuva, ja tekoäly generoi siitä kuvan mallin päällä. Kuva näkyy asiakkaalle kun hän skannaa tuotteen QR-koodin. Demossa kuvat ovat paikanpitäjiä.</div>
+</section>
+
+<!-- ================= TUOTTEET ================= -->
+<section class="view" id="view-products">
+  <h1>Tuotteet</h1>
+  <p class="lead">Kaikki vastaanotetut tuotteet, niiden sijainti ja tila. Klikkaa riviä nähdäksesi tuotesivun, jonka myös asiakas näkee skannatessaan QR-koodin.</p>
+  <div class="row" style="margin-bottom:14px">
+    <input type="text" id="prodSearch" placeholder="🔍 Hae nimellä tai koodilla…" style="font:inherit;padding:9px 14px;border:1px solid var(--border);border-radius:9px;flex:1;min-width:200px" oninput="renderProducts()">
+    <select id="prodLoc" onchange="renderProducts()"><option value="">Kaikki myyntipisteet</option></select>
+    <select id="prodStatus" onchange="renderProducts()">
+      <option value="">Kaikki tilat</option>
+      <option value="store">Myymälässä</option>
+      <option value="sold">Myyty</option>
+    </select>
+  </div>
+  <div class="row" id="prodStats" style="margin-bottom:14px"></div>
+  <div class="card" style="padding:6px 16px;overflow-x:auto">
+    <table>
+      <thead><tr><th>Koodi</th><th>Tuote</th><th>Erä</th><th>Myyntipiste</th><th>Tila</th><th>Kuva</th></tr></thead>
+      <tbody id="prodRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= TARRAT ================= -->
+<section class="view" id="view-labels">
+  <h1>QR-tarrat</h1>
+  <p class="lead">Tarra on n. 3,8 × 3,8 cm: for home oy:n logo (myös QR-koodin keskellä), QR-koodi ja halutessa tuotteen nimi. QR-koodit ovat oikeita — voit kokeilla skannata niitä puhelimellasi. Tulosta-nappi muotoilee arkin A4-tarra-arkille.</p>
+  <div class="card">
+    <div class="row">
+      <select id="lblBatch" onchange="renderLabels()"></select>
+      <label class="toggle"><input type="checkbox" id="lblNames" checked onchange="renderLabels()"><span class="tr"></span> Näytä tuotenimet tarroissa</label>
+      <span style="flex:1"></span>
+      <button class="btn" onclick="window.print()">🖨️ Tulosta tarra-arkki</button>
+    </div>
+  </div>
+  <div id="printArea"><div class="label-sheet" id="lblSheet"></div></div>
+  <div class="flownote">💡 Tuotantoversiossa tuetaan sekä A4-tarra-arkkeja (tavallinen tulostin) että tarratulostinta (esim. Brother QL / Zebra), joka tulostaa tarran kerrallaan suoraan rullalta.</div>
+</section>
+
+<!-- ================= INVENTAARIO ================= -->
+<section class="view" id="view-inventory">
+  <h1>Inventaario</h1>
+  <p class="lead">Näin inventoija näkee sovelluksen puhelimessaan. Valitse myyntipiste ja aloita — kamera pysyy auki, skannaus kuittautuu ja seuraava tuote voidaan lukea heti. Demo simuloi kameraa Skannaa-napilla.</p>
+  <div class="phone">
+    <div class="screen" id="invScreen"></div>
+  </div>
+  <div class="flownote" style="max-width:520px;margin:16px auto 0">💡 Useampi inventoija voi laskea samaa myyntipistettä yhtä aikaa — skannaukset yhdistyvät samaan inventaarioon reaaliajassa. Inventaario säilyy keskeneräisenä vaikka sovellus suljetaan, ja jatkuu mistä jäätiin (myös usean päivän yli).</div>
+</section>
+
+<!-- ================= MYYNTI ================= -->
+<section class="view" id="view-sales">
+  <h1>Myynnin kirjaus</h1>
+  <p class="lead">Kassalla skannataan tuotteen sama QR-koodi ja kirjataan myynti. Myyty tuote ei jää inventaariossa "puuttuvaksi".</p>
+  <div class="phone">
+    <div class="screen" id="salesScreen"></div>
+  </div>
+</section>
+
+<!-- ================= RAPORTIT ================= -->
+<section class="view" id="view-reports">
+  <h1>Raportit</h1>
+  <p class="lead">Inventaarion tärkein tulos: mitä on paikalla, mitä on myyty ja <b>mitä puuttuu</b> — myyntipisteittäin.</p>
+  <div class="row" id="repStats" style="margin-bottom:14px"></div>
+  <div class="card" style="overflow-x:auto">
+    <h2>Myyntipisteet</h2>
+    <table>
+      <thead><tr><th>Myyntipiste</th><th>Tuotteita</th><th>Inventoitu</th><th>Myyty</th><th>Puuttuu</th><th>Viimeisin inventaario</th></tr></thead>
+      <tbody id="repRows"></tbody>
+    </table>
+  </div>
+  <div class="card" id="repMissing"></div>
+</section>
+
+</main>
+
+<!-- Asiakasnäkymä-modal -->
+<div class="modal-bg" id="custModal" onclick="if(event.target===this)closeCust()">
+  <div class="phone" style="width:300px">
+    <div class="screen" id="custScreen" style="min-height:540px"></div>
+  </div>
+</div>
+
+<script>
+/* ====================== LOGO ====================== */
+const LOGO = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="57" fill="#f1efeb" stroke="#ddd6cb" stroke-width="2"/>
+  <text x="22" y="60" font-family="Georgia,'Times New Roman',serif" font-size="27" fill="#5d4f43">for</text>
+  <text x="37" y="97" font-family="Georgia,'Times New Roman',serif" font-size="27" fill="#5d4f43">home</text>
+  <g stroke="#5d4f43" stroke-width="1.4" fill="none" stroke-linecap="round">
+    <path d="M32 96 C 50 80, 66 62, 90 44"/>
+    <path d="M80 52 C 86 41, 97 35, 105 36 C 102 45, 91 52, 80 52 Z"/>
+    <path d="M72 58 C 72 47, 79 38, 87 35 C 88 45, 82 55, 72 58 Z"/>
+    <path d="M64 66 C 61 59, 63 51, 69 46 C 72 53, 70 61, 64 66 Z"/>
+    <circle cx="38" cy="88" r="1.5" fill="#5d4f43"/>
+    <circle cx="44" cy="92" r="1.5" fill="#5d4f43"/>
+    <circle cx="43" cy="81" r="1.5" fill="#5d4f43"/>
+  </g>
+</svg>`;
+document.getElementById("hdrLogo").innerHTML=LOGO;
+
+/* ====================== DATA & TILA ====================== */
+const LOCATIONS =["Helsinki Kamppi","Helsinki Itäkeskus","Espoo Iso Omena","Vantaa Jumbo","Tampere","Turku","Oulu","Jyväskylä","Lahti","Kuopio"];
+const NOUNS = ["Villakangastakki","Nahkatakki","Farkkutakki","Kashmirneule","Silkkipusero","Pellavamekko","Maksimekko","Villapaita","Trenssitakki","Nahkalaukku","Olkalaukku","Silkkihuivi","Baskeri","Villahuivi","Nahkavyö","Suorat housut","Pliseerattu hame","Jakku","Liivi","Iltapuku","Toppatakki","Neuletakki","Kauluspaita","Samettiblazer","Mohairneule"];
+const ADJS = ["sininen","musta","ruskea","viininpunainen","beige","vihreä","kerma","harmaa","vintage","kuvioitu"];
+const EMOJI = {Villakangastakki:"🧥",Nahkatakki:"🧥",Farkkutakki:"🧥",Trenssitakki:"🧥",Toppatakki:"🧥",Kashmirneule:"🧶",Villapaita:"🧶",Neuletakki:"🧶",Mohairneule:"🧶",Silkkipusero:"👚",Kauluspaita:"👔",Pellavamekko:"👗",Maksimekko:"👗",Iltapuku:"👗",Nahkalaukku:"👜",Olkalaukku:"👜",Silkkihuivi:"🧣",Villahuivi:"🧣",Baskeri:"🧢",Nahkavyö:"👖","Suorat housut":"👖","Pliseerattu hame":"👗",Jakku:"🥻",Liivi:"🦺",Samettiblazer:"🥻"};
+const GRADS = ["linear-gradient(135deg,#c7d2fe,#e0e7ff)","linear-gradient(135deg,#fbcfe8,#fce7f3)","linear-gradient(135deg,#bbf7d0,#dcfce7)","linear-gradient(135deg,#fde68a,#fef3c7)","linear-gradient(135deg,#bae6fd,#e0f2fe)","linear-gradient(135deg,#e9d5ff,#f3e8ff)"];
+
+function rng(seed){return function(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}}
+function makeId(r){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=c[Math.floor(r()*c.length)];return s}
+
+function seed(){
+  const r=rng(42), products=[];
+  for(let i=0;i<50;i++){
+    const noun=NOUNS[Math.floor(r()*NOUNS.length)], adj=ADJS[Math.floor(r()*ADJS.length)];
+    const sold=r()<0.18;
+    products.push({
+      id:makeId(r), name:noun+", "+adj, batch:"2026-17",
+      location:LOCATIONS[Math.floor(r()*LOCATIONS.length)],
+      status:sold?"sold":"store",
+      soldPrice:sold?Math.round(20+r()*120):null,
+      hasPhoto:r()<0.4, showName:true,
+      info:r()<0.3?"Koko "+["S","M","L","38","40"][Math.floor(r()*5)]:"",
+      grad:GRADS[Math.floor(r()*GRADS.length)]
+    });
+  }
+  return {products, batches:["2026-17"], inv:null, invHistory:{}, seq:1};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem("invProto"))||seed()}catch(e){S=seed()}
+function save(){localStorage.setItem("invProto",JSON.stringify(S))}
+function byId(id){return S.products.find(p=>p.id===id)}
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ====================== QR ====================== */
+function qrSvg(text){
+  try{
+    const qr=qrcode(0,"H"); qr.addData(text); qr.make();
+    return qr.createSvgTag({cellSize:2,margin:0,scalable:true});
+  }catch(e){
+    // varakuvio jos kirjasto ei latautunut (ei verkkoa)
+    let h=0;for(const ch of text)h=(h*31+ch.charCodeAt(0))&0x7fffffff;
+    const r=rng(h),n=21;let cells="";
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const fp=(x<7&&y<7)||(x>=n-7&&y<7)||(x<7&&y>=n-7);
+      if(fp){const lx=x%(n-7)>=n-7?x-(n-7):x,ly=y>=n-7?y-(n-7):y;
+        const ring=(lx===0||lx===6||ly===0||ly===6)||(lx>=2&&lx<=4&&ly>=2&&ly<=4);
+        if(ring)cells+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;
+      } else if(r()<0.45)cells+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;
+    }
+    return `<svg viewBox="0 0 ${n} ${n}" xmlns="http://www.w3.org/2000/svg"><g fill="#000">${cells}</g></svg>`;
+  }
+}
+function prodUrl(id){return "https://inventaario.forhome.fi/t/"+id}
+
+/* ====================== NAVIGAATIO ====================== */
+const TABS=[["home","Yleiskuva"],["receive","📦 Vastaanotto"],["products","👗 Tuotteet"],["labels","🏷️ Tarrat"],["inventory","📱 Inventaario"],["sales","💰 Myynti"],["reports","📊 Raportit"]];
+function go(tab){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById("view-"+tab).classList.add("active");
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  if(tab==="products")renderProducts();
+  if(tab==="labels")renderLabels();
+  if(tab==="inventory")renderInv();
+  if(tab==="sales")renderSales();
+  if(tab==="reports")renderReports();
+  window.scrollTo(0,0);
+}
+document.getElementById("nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" onclick="go('${k}')">${l}</button>`).join("");
+
+/* ====================== VASTAANOTTO ====================== */
+const RCV_SAMPLE=[
+  ["Villakangastakki, tummansininen",false],["Nahkalaukku, konjakki",false],["Silkkihuivi, kuvioitu",false],
+  ["Kashmirneule, vaaleanharmaa",false],["Trenssitakki, beige",false],["Pliseerattu hame, musta",true],
+  ["Farkkutakki, vintage",false],["Iltapuku, viininpunainen",false]
+];
+let rcvDraft=[];
+function rcvStep(n){
+  for(let i=1;i<=4;i++)document.getElementById("rcvStep"+i).style.display=i===n?"":"none";
+  const names=["Lataus","AI-luku","Tarkistus","Valmis"];
+  document.getElementById("rcvSteps").innerHTML=names.map((nm,i)=>`<span class="${i+1<=n?"on":""}"><b>${i+1}</b> ${nm}</span>`).join("");
+}
+function rcvScan(){
+  rcvStep(2);
+  const msgs=["Tunnistetaan asiakirjan rakennetta…","Poimitaan tuoterivejä…","Tunnistetaan nimiä ja määriä…","Viimeistellään…"];
+  let p=0;
+  const t=setInterval(()=>{
+    p+=Math.random()*22+8;
+    document.getElementById("rcvProg").style.width=Math.min(p,100)+"%";
+    document.getElementById("rcvScanMsg").textContent=msgs[Math.min(Math.floor(p/28),3)];
+    if(p>=100){clearInterval(t);
+      rcvDraft=RCV_SAMPLE.map(([name,low])=>({name,info:"",showName:true,photo:false,low}));
+      rcvRender(); rcvStep(3);
+      document.getElementById("rcvCount").textContent=rcvDraft.length;
+    }
+  },350);
+}
+function rcvRender(){
+  document.getElementById("rcvRows").innerHTML=rcvDraft.map((r,i)=>`
+    <tr class="${r.low?"conf-low":""}">
+      <td>${i+1}${r.low?' <span class="badge warn">tarkista</span>':""}</td>
+      <td><input type="text" value="${esc(r.name)}" onchange="rcvDraft[${i}].name=this.value"></td>
+      <td><input type="text" placeholder="esim. koko, materiaali…" value="${esc(r.info)}" onchange="rcvDraft[${i}].info=this.value"></td>
+      <td style="text-align:center"><input type="checkbox" ${r.showName?"checked":""} onchange="rcvDraft[${i}].showName=this.checked"></td>
+      <td>${r.photo
+          ?'<span class="badge sold">📷 Kuva lisätty · AI-mallikuva ✓</span> <button class="btn ghost small" onclick="rcvDraft['+i+'].photo=false;rcvRender()">✕</button>'
+          :'<button class="btn ghost small" onclick="rcvDraft['+i+'].photo=true;rcvRender()">📷 Ota kuva</button>'}</td>
+      <td><button class="btn ghost small" onclick="rcvDraft.splice(${i},1);rcvRender()">🗑️</button></td>
+    </tr>`).join("");
+}
+function rcvAddRow(){rcvDraft.push({name:"",info:"",showName:true,photo:false,low:false});rcvRender()}
+function rcvConfirm(){
+  const batch="2026-18";
+  if(!S.batches.includes(batch))S.batches.push(batch);
+  const r=rng(Date.now()&0x7fffffff);
+  let n=0;
+  rcvDraft.forEach(d=>{
+    if(!d.name.trim())return;
+    S.products.push({id:makeId(r),name:d.name.trim(),batch,location:"Helsinki Kamppi",status:"store",soldPrice:null,
+      hasPhoto:d.photo,showName:d.showName,info:d.info.trim(),grad:GRADS[Math.floor(r()*GRADS.length)]});
+    n++;
+  });
+  save();
+  document.getElementById("rcvDoneMsg").innerHTML=`Erä <b>${batch}</b>: ${n} tuotetta luotu ja QR-koodit generoitu. Tuotteet kirjattiin vastaanottopisteeseen (Helsinki Kamppi) — sijainti päivittyy kun tuote inventoidaan myyntipisteessä.`;
+  rcvStep(4);
+}
+function rcvReset(){rcvDraft=[];rcvStep(1)}
+rcvStep(1);
+
+/* ====================== TUOTTEET ====================== */
+document.getElementById("prodLoc").innerHTML+=LOCATIONS.map(l=>`<option>${l}</option>`).join("");
+function renderProducts(){
+  const q=(document.getElementById("prodSearch").value||"").toLowerCase();
+  const loc=document.getElementById("prodLoc").value, st=document.getElementById("prodStatus").value;
+  const list=S.products.filter(p=>
+    (!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q))&&
+    (!loc||p.location===loc)&&(!st||p.status===st));
+  const sold=S.products.filter(p=>p.status==="sold").length;
+  document.getElementById("prodStats").innerHTML=
+    `<div class="stat"><div class="num">${S.products.length}</div><div class="lbl">Tuotetta yhteensä</div></div>
+     <div class="stat"><div class="num">${S.products.length-sold}</div><div class="lbl">Myymälöissä</div></div>
+     <div class="stat"><div class="num">${sold}</div><div class="lbl">Myyty</div></div>
+     <div class="stat"><div class="num">${S.batches.length}</div><div class="lbl">Erää</div></div>`;
+  document.getElementById("prodRows").innerHTML=list.map(p=>`
+    <tr class="clickrow" onclick="openCust('${p.id}')">
+      <td><code>${p.id}</code></td><td>${esc(p.name)}</td><td>${p.batch}</td><td>${p.location}</td>
+      <td>${p.status==="sold"?'<span class="badge sold">Myyty'+(p.soldPrice?" "+p.soldPrice+" €":"")+"</span>":'<span class="badge store">Myymälässä</span>'}</td>
+      <td>${p.hasPhoto?"📷 + AI-mallikuva":'<span style="color:var(--muted)">—</span>'}</td>
+    </tr>`).join("")||'<tr><td colspan="6" style="color:var(--muted)">Ei hakutuloksia.</td></tr>';
+}
+
+/* ====================== ASIAKASNÄKYMÄ ====================== */
+function openCust(id){
+  const p=byId(id);if(!p)return;
+  document.getElementById("custScreen").innerHTML=`
+    <div class="appbar"><div class="logo-mini">${LOGO}</div> for home</div>
+    <div style="padding:16px;flex:1;overflow:auto">
+      <div class="prod-photo" style="background:${p.grad}">
+        ${p.hasPhoto?`<span>${EMOJI[p.name.split(",")[0]]||"👗"}</span><span style="position:absolute;bottom:12px;font-size:13px;background:rgba(255,255,255,.92);padding:4px 12px;border-radius:99px">🤖 AI-kuva mallin päällä</span><span class="ai-tag">AI</span>`
+          :`<span style="font-size:48px;opacity:.5">${EMOJI[p.name.split(",")[0]]||"👗"}</span><span style="position:absolute;bottom:12px;font-size:12px;color:#6b7280">Ei kuvaa</span>`}
+      </div>
+      <h2 style="margin:14px 0 2px;font-size:19px">${esc(p.name)}</h2>
+      <div style="color:var(--muted);font-size:13px">Tuotekoodi ${p.id} · ${p.location}</div>
+      ${p.info?`<div style="margin-top:10px;background:#fafbfc;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:14px">${esc(p.info)}</div>`:""}
+      <div style="margin-top:14px;font-size:12px;color:var(--muted)">Tämä sivu aukeaa, kun tuotteen QR-koodi skannataan puhelimen kameralla:<br><code>${prodUrl(p.id)}</code></div>
+    </div>
+    <div style="padding:12px 16px;border-top:1px solid var(--border)"><button class="btn ghost" style="width:100%" onclick="closeCust()">Sulje</button></div>`;
+  document.getElementById("custModal").classList.add("open");
+}
+function closeCust(){document.getElementById("custModal").classList.remove("open")}
+
+/* ====================== TARRAT ====================== */
+function renderLabels(){
+  const sel=document.getElementById("lblBatch");
+  sel.innerHTML=S.batches.map(b=>`<option value="${b}" ${b===sel.value?"selected":""}>Erä ${b}</option>`).join("");
+  const batch=sel.value||S.batches[S.batches.length-1];
+  const showNames=document.getElementById("lblNames").checked;
+  const list=S.products.filter(p=>p.batch===batch);
+  document.getElementById("lblSheet").innerHTML=list.map(p=>`
+    <div class="label">
+      <div class="lhead"><div class="llogo">${LOGO}</div><div class="lfirm">for home oy</div></div>
+      <div class="lqr">${qrSvg(prodUrl(p.id))}<div class="qlogo"><span>${LOGO}</span></div></div>
+      ${showNames&&p.showName?`<div class="lname">${esc(p.name)}</div>`:""}
+      <div class="lid">${p.id}</div>
+    </div>`).join("");
+}
+
+/* ====================== ÄÄNIMERKKI ====================== */
+function beep(ok){
+  try{
+    const ctx=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.frequency.value=ok?880:220;g.gain.value=.08;
+    o.start();o.stop(ctx.currentTime+(ok?.12:.3));
+  }catch(e){}
+}
+
+/* ====================== INVENTAARIO ====================== */
+const TEAM=["Maija","Pekka"];
+function invStorePool(loc){return S.products.filter(p=>p.location===loc&&p.status==="store")}
+function renderInv(){
+  const el=document.getElementById("invScreen");
+  const inv=S.inv;
+  if(!inv){
+    el.innerHTML=`
+      <div class="appbar"><div class="logo-mini">${LOGO}</div> for home · Inventaario</div>
+      <div style="padding:20px;flex:1">
+        <h3 style="margin:4px 0 14px">Tee inventaario</h3>
+        <label style="font-size:13px;color:var(--muted)">Myyntipiste</label>
+        <select id="invLoc" style="width:100%;margin:6px 0 16px">${LOCATIONS.map(l=>`<option>${l}</option>`).join("")}</select>
+        <label style="font-size:13px;color:var(--muted)">Tila</label>
+        <div style="margin:6px 0 18px;display:flex;flex-direction:column;gap:8px">
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="radio" name="invMode" value="fast" checked><span><b>⚡ Pikatila</b> — skannaus kuittautuu automaattisesti äänimerkillä, kamera jatkaa heti</span></label>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="radio" name="invMode" value="confirm"><span><b>✋ Varmistustila</b> — jokainen tuote näytetään ja hyväksytään napilla</span></label>
+        </div>
+        <button class="btn" style="width:100%" onclick="invStart()">📷 Aloita inventaario</button>
+        ${Object.keys(S.invHistory).length?`<div class="teambox">Viimeksi inventoitu:<br>${Object.entries(S.invHistory).map(([l,h])=>`${l}: ${h.date}`).join("<br>")}</div>`:""}
+      </div>`;
+    return;
+  }
+  const pool=invStorePool(inv.location);
+  const total=pool.length, counted=inv.counted.length;
+  const mine=inv.counted.filter(c=>c.by==="Sinä").length;
+  const teamCounts=TEAM.map(t=>`${t} ${inv.counted.filter(c=>c.by===t).length}`).join(" · ");
+  el.innerHTML=`
+    <div class="appbar"><div class="logo-mini">${LOGO}</div> ${inv.location} <span style="margin-left:auto;font-size:13px;font-weight:500">${counted}/${total}</span></div>
+    ${inv.offline?'<div class="offline-pill">📡 Offline — '+inv.queue+' skannausta jonossa, synkataan kun verkko palaa</div>':""}
+    <div class="camera" id="invCam">
+      <div class="scanframe"><i></i><i></i><i></i><i></i><div class="scanline"></div></div>
+      <div style="position:absolute;bottom:14px;left:0;right:0;text-align:center">
+        <button class="btn green" onclick="invScan()">📷 Skannaa QR (demo)</button>
+      </div>
+    </div>
+    <div class="scanresult" id="invResult">${inv.last||'<span style="color:var(--muted);font-size:14px">Osoita kamera tuotteen QR-koodiin…</span>'}</div>
+    <div style="padding:10px 16px;border-top:1px solid var(--border)">
+      <div class="progressbar" style="margin:4px 0 8px"><div style="width:${total?Math.round(counted/total*100):0}%"></div></div>
+      <div style="font-size:13px;color:var(--muted)">Sinä ${mine} · ${teamCounts} <span style="float:right">⚡ ${inv.mode==="fast"?"Pikatila":"Varmistustila"}</span></div>
+      <div class="row" style="margin-top:10px">
+        <label class="toggle" style="font-size:13px"><input type="checkbox" ${inv.offline?"checked":""} onchange="invOffline(this.checked)"><span class="tr"></span> Simuloi offline</label>
+        <span style="flex:1"></span>
+        <button class="btn ghost small" onclick="invPause()">⏸ Tauko</button>
+        <button class="btn small" onclick="invFinish()">✓ Valmis</button>
+      </div>
+    </div>`;
+}
+function invStart(){
+  const loc=document.getElementById("invLoc").value;
+  const mode=document.querySelector('input[name="invMode"]:checked').value;
+  S.inv={location:loc,mode,counted:[],offline:false,queue:0,last:null,started:new Date().toLocaleDateString("fi-FI")};
+  save();renderInv();
+}
+function invScan(){
+  const inv=S.inv,pool=invStorePool(inv.location);
+  const countedIds=inv.counted.map(c=>c.id);
+  const remaining=pool.filter(p=>!countedIds.includes(p.id));
+  const cam=document.getElementById("invCam");
+  // 20 % todennäköisyydellä simuloidaan duplikaatti, jos jotain on jo laskettu
+  let p,dup=false;
+  if(countedIds.length&&(Math.random()<0.2||!remaining.length)){p=byId(countedIds[Math.floor(Math.random()*countedIds.length)]);dup=true}
+  else if(remaining.length){p=remaining[Math.floor(Math.random()*remaining.length)]}
+  else{document.getElementById("invResult").innerHTML='<b style="color:var(--green)">Kaikki tämän pisteen tuotteet laskettu! 🎉</b> Paina Valmis.';return}
+  if(dup){
+    beep(false);cam.classList.remove("flash-red");void cam.offsetWidth;cam.classList.add("flash-red");
+    inv.last=`<div class="row"><span style="font-size:22px">⚠️</span><div><b>Jo laskettu!</b><br><span style="font-size:13px;color:var(--muted)">${esc(p.name)} · ${p.id}</span></div></div>`;
+    save();renderInv();return;
+  }
+  if(inv.mode==="fast"){
+    beep(true);cam.classList.remove("flash-green");void cam.offsetWidth;cam.classList.add("flash-green");
+    invAccept(p.id,true);
+  }else{
+    inv.last=`<div class="row" style="align-items:center">
+      <div style="width:46px;height:46px;border-radius:10px;background:${p.grad};display:flex;align-items:center;justify-content:center;font-size:24px">${EMOJI[p.name.split(",")[0]]||"👗"}</div>
+      <div style="flex:1"><b>${esc(p.name)}</b><br><span style="font-size:13px;color:var(--muted)">${p.id}${p.info?" · "+esc(p.info):""}</span></div>
+      <button class="btn green" onclick="invAccept('${p.id}')">✓ Hyväksy</button></div>`;
+    save();renderInv();
+  }
+}
+function invAccept(id,silent){
+  const inv=S.inv,p=byId(id);
+  inv.counted.push({id,by:"Sinä"});
+  if(inv.offline)inv.queue++;
+  // simuloi tiimikaverin rinnakkainen skannaus silloin tällöin
+  if(Math.random()<0.45){
+    const pool=invStorePool(inv.location).filter(q=>!inv.counted.some(c=>c.id===q.id));
+    if(pool.length)inv.counted.push({id:pool[Math.floor(Math.random()*pool.length)].id,by:TEAM[Math.floor(Math.random()*TEAM.length)]});
+  }
+  inv.last=`<div class="row" style="align-items:center"><span style="font-size:22px">✅</span><div><b>${esc(p.name)}</b><br><span style="font-size:13px;color:var(--muted)">${p.id} laskettu — kamera valmiina seuraavaan</span></div></div>`;
+  if(!silent)beep(true);
+  save();renderInv();
+}
+function invOffline(on){S.inv.offline=on;if(!on)S.inv.queue=0;save();renderInv()}
+function invPause(){
+  alert("Inventaario tallennettu. Voit sulkea sovelluksen — jatko alkaa tästä kohdasta, vaikka jatkaisit vasta huomenna toisessa myyntipisteessä käynnin jälkeen.\n\n(Demossa: avaa Inventaario-välilehti uudelleen niin näet että tilanne säilyi.)");
+  go("home");
+}
+function invFinish(){
+  const inv=S.inv,pool=invStorePool(inv.location);
+  const countedIds=inv.counted.map(c=>c.id);
+  const missing=pool.filter(p=>!countedIds.includes(p.id));
+  S.invHistory[inv.location]={date:new Date().toLocaleDateString("fi-FI"),counted:countedIds.length,total:pool.length,missing:missing.map(m=>m.id)};
+  S.inv=null;save();
+  alert(`Inventaario valmis: ${inv.location}\nLaskettu ${countedIds.length}/${pool.length}\nPuuttuu ${missing.length} kpl — katso Raportit.`);
+  go("reports");
+}
+
+/* ====================== MYYNTI ====================== */
+let salesLast=null;
+function renderSales(){
+  const el=document.getElementById("salesScreen");
+  el.innerHTML=`
+    <div class="appbar"><div class="logo-mini">${LOGO}</div> for home · Myynti</div>
+    <div class="camera" id="salesCam">
+      <div class="scanframe"><i></i><i></i><i></i><i></i><div class="scanline"></div></div>
+      <div style="position:absolute;bottom:14px;left:0;right:0;text-align:center">
+        <button class="btn green" onclick="salesScan()">📷 Skannaa QR (demo)</button>
+      </div>
+    </div>
+    <div class="scanresult" id="salesResult" style="min-height:120px">${salesLast||'<span style="color:var(--muted);font-size:14px">Skannaa myytävän tuotteen QR-koodi…</span>'}</div>`;
+}
+function salesScan(){
+  const avail=S.products.filter(p=>p.status==="store");
+  if(!avail.length){document.getElementById("salesResult").innerHTML="Ei myytäviä tuotteita.";return}
+  const p=avail[Math.floor(Math.random()*avail.length)];
+  beep(true);
+  salesLast=`<div class="row" style="align-items:center;margin-bottom:10px">
+    <div style="width:46px;height:46px;border-radius:10px;background:${p.grad};display:flex;align-items:center;justify-content:center;font-size:24px">${EMOJI[p.name.split(",")[0]]||"👗"}</div>
+    <div style="flex:1"><b>${esc(p.name)}</b><br><span style="font-size:13px;color:var(--muted)">${p.id} · ${p.location}</span></div></div>
+    <div class="row"><input type="number" id="salesPrice" placeholder="Hinta €" value="49" style="width:110px">
+    <button class="btn green" style="flex:1" onclick="salesConfirm('${p.id}')">💰 Kirjaa myynti</button></div>`;
+  renderSales();
+}
+function salesConfirm(id){
+  const p=byId(id);
+  p.status="sold";p.soldPrice=parseFloat(document.getElementById("salesPrice").value)||null;
+  save();
+  salesLast=`<div class="row" style="align-items:center"><span style="font-size:22px">✅</span><div><b>Myyty: ${esc(p.name)}</b>${p.soldPrice?" — "+p.soldPrice+" €":""}<br><span style="font-size:13px;color:var(--muted)">Tuote poistui myymäläsaldosta — ei jää inventaariossa puuttuvaksi.</span></div></div>`;
+  renderSales();
+}
+
+/* ====================== RAPORTIT ====================== */
+function renderReports(){
+  const total=S.products.length;
+  const sold=S.products.filter(p=>p.status==="sold").length;
+  let missingAll=[];
+  Object.values(S.invHistory).forEach(h=>missingAll.push(...h.missing));
+  document.getElementById("repStats").innerHTML=
+    `<div class="stat"><div class="num">${total}</div><div class="lbl">Tuotetta</div></div>
+     <div class="stat"><div class="num">${total-sold}</div><div class="lbl">Myymälöissä</div></div>
+     <div class="stat"><div class="num">${sold}</div><div class="lbl">Myyty</div></div>
+     <div class="stat"><div class="num" style="color:${missingAll.length?"var(--red)":"var(--green)"}">${missingAll.length}</div><div class="lbl">Puuttuu (inventoitu)</div></div>`;
+  document.getElementById("repRows").innerHTML=LOCATIONS.map(loc=>{
+    const here=S.products.filter(p=>p.location===loc);
+    const soldHere=here.filter(p=>p.status==="sold").length;
+    const h=S.invHistory[loc];
+    return `<tr><td>${loc}</td><td>${here.length}</td>
+      <td>${h?h.counted+"/"+h.total:'<span class="badge gray">Ei inventoitu</span>'}</td>
+      <td>${soldHere}</td>
+      <td>${h?(h.missing.length?'<span class="badge missing">'+h.missing.length+" kpl</span>":'<span class="badge sold">0</span>'):"—"}</td>
+      <td>${h?h.date:"—"}</td></tr>`;
+  }).join("");
+  const blocks=Object.entries(S.invHistory).filter(([,h])=>h.missing.length);
+  document.getElementById("repMissing").innerHTML=blocks.length
+    ?`<h2>❗ Puuttuvat tuotteet</h2>`+blocks.map(([loc,h])=>`
+      <details open><summary>${loc} — ${h.missing.length} kpl (inventoitu ${h.date})</summary>
+      ${h.missing.map(id=>{const p=byId(id);return p?`<div class="listline"><span>${esc(p.name)}</span><code>${p.id}</code></div>`:""}).join("")}</details>`).join("")
+    :`<h2>Puuttuvat tuotteet</h2><p class="hint">Ei puuttuvia tuotteita — tai yhtään inventaariota ei ole vielä tehty. Tee inventaario 📱-välilehdellä, niin puuttuvat listautuvat tähän.</p>`;
+}
+
+/* ====================== KÄYNNISTYS ====================== */
+go("home");
+</script>
+</body>
+</html>
