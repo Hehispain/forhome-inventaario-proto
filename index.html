@@ -154,9 +154,9 @@
     <div class="card clickrow" onclick="go('receive')"><h2>📦 1. Vastaanotto</h2><p class="hint">Erä saapuu (n. 50 tuotetta, ~50 erää/vuosi). Lähete luetaan tekoälyllä, rivit tarkistetaan ja tuotteet syntyvät kantaan. Osalle tuotteista lisätään kuva, josta tehdään AI-mallikuva.</p></div>
     <div class="card clickrow" onclick="go('labels')"><h2>🏷️ 2. QR-tarrat</h2><p class="hint">Jokaiselle tuotteelle tulostetaan pieni (n. 3,8 cm) tarra: logo, QR-koodi ja halutessa tuotteen nimi. Tulostus tarra-arkille tai tarratulostimelle.</p></div>
     <div class="card clickrow" onclick="go('inventory')"><h2>📱 3. Inventaario</h2><p class="hint">Myyntipisteessä (10 kpl) avataan kännykästä "Tee inventaario": kamera auki, skannaa, hyväksy, kamera aukeaa heti uudelleen. Pikatila, offline-tuki ja monta inventoijaa yhtä aikaa.</p></div>
-    <div class="card clickrow" onclick="go('sales')"><h2>💰 4. Myynti</h2><p class="hint">Myynti kirjataan skannaamalla sama QR-koodi kassalla — tuote siirtyy tilaan "myyty" eikä jää inventaariossa puuttuvaksi.</p></div>
-    <div class="card clickrow" onclick="go('products')"><h2>👗 5. Tuotteet & asiakasnäkymä</h2><p class="hint">Kaikki tuotteet, tilat ja sijainnit. Kun <b>asiakas</b> skannaa QR-koodin omalla puhelimellaan, hänelle aukeaa tuotesivu kuvineen ja lisätietoineen.</p></div>
-    <div class="card clickrow" onclick="go('reports')"><h2>📊 6. Raportit</h2><p class="hint">Inventaarion tulos: laskettu / myyty / <b>puuttuu</b> — myyntipisteittäin, puuttuvat listattuna.</p></div>
+    <div class="card clickrow" onclick="go('products')"><h2>👗 4. Tuotteet & asiakasnäkymä</h2><p class="hint">Kaikki tuotteet, tilat ja sijainnit. Kun <b>asiakas</b> skannaa QR-koodin omalla puhelimellaan, hänelle aukeaa tuotesivu kuvineen ja lisätietoineen.</p></div>
+    <div class="card clickrow" onclick="go('reports')"><h2>📊 5. Raportit</h2><p class="hint">Inventaarion tulos ja myyntiraportti: laskettu / myyty / <b>puuttuu</b> myyntipisteittäin, sekä myynti ja kate aikaväleittäin.</p></div>
+    <div class="card clickrow" onclick="go('admin')"><h2>⚙️ 6. Hallinta</h2><p class="hint">Ylläpidä myyntipisteitä, toimittajia ja tuoteryhmiä. Lisää uusia ja näe olemassa olevat.</p></div>
   </div>
 </section>
 
@@ -167,12 +167,29 @@
   <div class="step-dot" id="rcvSteps"></div>
 
   <div class="card" id="rcvStep1">
-    <h2>Lähetteen lataus</h2>
-    <p class="hint">Demossa käytetään valmista esimerkkilähetettä. Oikeassa järjestelmässä tähän pudotetaan tiedosto tai otetaan kuva puhelimella.</p>
-    <div class="drop">
-      <div class="big">📄</div>
-      <p>Pudota lähete tähän (PDF / kuva / Excel / CSV)</p>
-      <button class="btn" onclick="rcvScan()">Käytä esimerkkilähetettä →</button>
+    <h2>Erän tiedot</h2>
+    <p class="hint">Valitse toimittaja ja anna erälle tunnus. Tämän jälkeen voit lukea lähetteen tekoälyllä tai lisätä tuoterivit käsin.</p>
+    <div class="grid2" style="margin-bottom:16px">
+      <div>
+        <label style="font-size:13px;color:var(--muted)">Toimittaja</label>
+        <select id="rcvSupplier" style="width:100%;margin-top:6px"></select>
+      </div>
+      <div>
+        <label style="font-size:13px;color:var(--muted)">Erän tunnus</label>
+        <input type="text" id="rcvBatch" placeholder="esim. 2026-18" style="width:100%;margin-top:6px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="drop">
+        <div class="big">📄</div>
+        <p>Lähete tekoälyluvulla (PDF / kuva / Excel / CSV)</p>
+        <button class="btn" onclick="rcvScan()">Käytä esimerkkilähetettä →</button>
+      </div>
+      <div class="drop">
+        <div class="big">✏️</div>
+        <p>Ei lähetettä — lisää tuoterivit käsin tyhjästä</p>
+        <button class="btn ghost" onclick="rcvManual()">Aloita tyhjästä →</button>
+      </div>
     </div>
   </div>
 
@@ -184,10 +201,10 @@
 
   <div class="card" id="rcvStep3" style="display:none">
     <h2>Tarkista luetut rivit</h2>
-    <p class="hint">Tekoäly poimi lähetteeltä <b id="rcvCount"></b> riviä. Keltaisella merkityt rivit luettiin epävarmasti — tarkista ne. Voit muokata nimiä, lisätä lisätietoja ja valita näkyykö nimi tarrassa sekä otetaanko tuotteesta kuva.</p>
+    <p class="hint" id="rcvCheckHint">Tekoäly poimi lähetteeltä <b id="rcvCount"></b> riviä. Keltaisella merkityt rivit luettiin epävarmasti — tarkista ne. Valitse jokaiselle tuoteryhmä ja aseta omakustanne- ja myyntihinta. Voit muokata nimiä, lisätä lisätietoja ja valita näkyykö nimi tarrassa sekä otetaanko tuotteesta kuva.</p>
     <div style="overflow-x:auto">
     <table>
-      <thead><tr><th>#</th><th style="min-width:180px">Tuotteen nimi</th><th style="min-width:160px">Lisätiedot (valinnainen)</th><th>Nimi tarraan</th><th>Kuva + AI-mallikuva</th><th></th></tr></thead>
+      <thead><tr><th>#</th><th style="min-width:170px">Tuotteen nimi</th><th style="min-width:130px">Tuoteryhmä</th><th>Omakustanne €</th><th>Myyntihinta €</th><th style="min-width:140px">Lisätiedot</th><th>Nimi tarraan</th><th>Kuva</th><th></th></tr></thead>
       <tbody id="rcvRows"></tbody>
     </table>
     </div>
@@ -280,6 +297,78 @@
     </table>
   </div>
   <div class="card" id="repMissing"></div>
+
+  <!-- MYYNTIRAPORTTI -->
+  <h1 style="margin-top:36px">Myyntiraportti</h1>
+  <p class="lead">Toteutunut myynti valitulla aikavälillä: kappaleet, euromyynti ja <b>kate</b> (myyntihinta − omakustannehinta). Suodata aikaväli, myyntipisteet ja tuoteryhmä — luvut päivittyvät heti.</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <label style="font-size:13px;color:var(--muted)">Alkupäivä</label>
+        <input type="date" id="repFrom" onchange="renderSalesReport()" style="width:100%;margin-top:6px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff">
+      </div>
+      <div>
+        <label style="font-size:13px;color:var(--muted)">Loppupäivä</label>
+        <input type="date" id="repTo" onchange="renderSalesReport()" style="width:100%;margin-top:6px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff">
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px;align-items:flex-start">
+      <div style="flex:1;min-width:240px">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Myyntipisteet
+          <button class="btn ghost small" style="margin-left:8px" onclick="repAllLocs(true)">Kaikki</button>
+          <button class="btn ghost small" onclick="repAllLocs(false)">Ei mitään</button>
+        </div>
+        <div id="repLocPicker" style="display:flex;flex-wrap:wrap;gap:6px 16px"></div>
+      </div>
+      <div style="min-width:200px">
+        <label style="font-size:13px;color:var(--muted)">Tuoteryhmä</label>
+        <select id="repGroup" onchange="renderSalesReport()" style="width:100%;margin-top:6px"></select>
+        <label class="toggle" style="font-size:13px;margin-top:12px"><input type="checkbox" id="repByGroup" onchange="renderSalesReport()"><span class="tr"></span> Erittele tuoteryhmittäin</label>
+      </div>
+    </div>
+  </div>
+  <div class="row" id="repSalesStats" style="margin-bottom:14px"></div>
+  <div class="card" style="overflow-x:auto">
+    <h2 id="repSalesTitle">Myynti myyntipisteittäin</h2>
+    <table>
+      <thead id="repSalesHead"></thead>
+      <tbody id="repSalesRows"></tbody>
+      <tfoot id="repSalesFoot"></tfoot>
+    </table>
+  </div>
+</section>
+
+<!-- ================= HALLINTA ================= -->
+<section class="view" id="view-admin">
+  <h1>Hallinta</h1>
+  <p class="lead">Ylläpidä järjestelmän perustietoja: myyntipisteet, toimittajat ja tuoteryhmät. Lisätyt tiedot ovat heti käytettävissä vastaanotossa ja raporteissa.</p>
+  <div class="grid2">
+    <div class="card">
+      <h2>🏬 Myyntipisteet</h2>
+      <p class="hint">Lisää uusi myyntipiste perustietoineen.</p>
+      <div class="row" style="margin-bottom:6px"><input type="text" id="admLocName" placeholder="Nimi (esim. Helsinki Kamppi)" style="flex:1;min-width:160px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff"></div>
+      <div class="row" style="margin-bottom:6px"><input type="text" id="admLocAddr" placeholder="Osoite (valinnainen)" style="flex:1;min-width:160px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff"></div>
+      <div class="row" style="margin-bottom:10px"><input type="text" id="admLocNote" placeholder="Muistiinpano (valinnainen)" style="flex:1;min-width:160px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff"></div>
+      <button class="btn small" onclick="admAddLoc()">+ Lisää myyntipiste</button>
+      <div id="admLocList" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h2>🚚 Toimittajat</h2>
+      <p class="hint">Lisää toimittaja, jonka toimituksia vastaanotetaan.</p>
+      <div class="row" style="margin-bottom:6px"><input type="text" id="admSupName" placeholder="Nimi" style="flex:1;min-width:160px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff"></div>
+      <div class="row" style="margin-bottom:6px"><input type="text" id="admSupContact" placeholder="Yhteyshenkilö (valinnainen)" style="flex:1;min-width:160px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff"></div>
+      <div class="row" style="margin-bottom:10px"><input type="text" id="admSupEmail" placeholder="Sähköposti (valinnainen)" style="flex:1;min-width:160px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff"></div>
+      <button class="btn small" onclick="admAddSup()">+ Lisää toimittaja</button>
+      <div id="admSupList" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h2>🏷️ Tuoteryhmät</h2>
+      <p class="hint">Lisää tuoteryhmä, joka näkyy vastaanotossa ja raporteissa.</p>
+      <div class="row" style="margin-bottom:10px"><input type="text" id="admGrpName" placeholder="Ryhmän nimi (esim. Kengät)" style="flex:1;min-width:160px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff"></div>
+      <button class="btn small" onclick="admAddGrp()">+ Lisää tuoteryhmä</button>
+      <div id="admGrpList" style="margin-top:14px"></div>
+    </div>
+  </div>
 </section>
 
 </main>
@@ -311,6 +400,30 @@ document.getElementById("hdrLogo").innerHTML=LOGO;
 
 /* ====================== DATA & TILA ====================== */
 const LOCATIONS =["Helsinki Kamppi","Helsinki Itäkeskus","Espoo Iso Omena","Vantaa Jumbo","Tampere","Turku","Oulu","Jyväskylä","Lahti","Kuopio"];
+const GROUPS_SEED = [
+  {id:"g-takit",  name:"Takit"},
+  {id:"g-neuleet",name:"Neuleet"},
+  {id:"g-mekot",  name:"Mekot"},
+  {id:"g-laukut", name:"Laukut"},
+  {id:"g-asusteet",name:"Asusteet"},
+  {id:"g-housut", name:"Housut"}
+];
+const SUPPLIERS_SEED = [
+  {id:"s-milano",  name:"Atelier Milano",     contact:"Giulia Conti",    email:"giulia@ateliermilano.it"},
+  {id:"s-paris",   name:"Maison Lefèvre",      contact:"Étienne Lefèvre", email:"contact@maisonlefevre.fr"},
+  {id:"s-lisboa",  name:"Costa Têxtil",        contact:"Mariana Costa",   email:"mariana@costatextil.pt"},
+  {id:"s-wien",    name:"Steiner Mode GmbH",   contact:"Lukas Steiner",   email:"l.steiner@steinermode.at"}
+];
+// Tuotenimen alkuosa -> tuoteryhmän id (käytetään seedissä ryhmän päättelyyn)
+const NOUN_GROUP = {
+  "Villakangastakki":"g-takit","Nahkatakki":"g-takit","Farkkutakki":"g-takit","Trenssitakki":"g-takit","Toppatakki":"g-takit","Neuletakki":"g-takit","Jakku":"g-takit","Samettiblazer":"g-takit","Liivi":"g-takit",
+  "Kashmirneule":"g-neuleet","Villapaita":"g-neuleet","Mohairneule":"g-neuleet",
+  "Silkkipusero":"g-mekot","Pellavamekko":"g-mekot","Maksimekko":"g-mekot","Iltapuku":"g-mekot","Kauluspaita":"g-mekot","Pliseerattu hame":"g-mekot",
+  "Nahkalaukku":"g-laukut","Olkalaukku":"g-laukut",
+  "Silkkihuivi":"g-asusteet","Villahuivi":"g-asusteet","Baskeri":"g-asusteet","Nahkavyö":"g-asusteet",
+  "Suorat housut":"g-housut"
+};
+function groupForName(name){ const noun=(name||"").split(",")[0].trim(); return NOUN_GROUP[noun]||"g-asusteet"; }
 const NOUNS = ["Villakangastakki","Nahkatakki","Farkkutakki","Kashmirneule","Silkkipusero","Pellavamekko","Maksimekko","Villapaita","Trenssitakki","Nahkalaukku","Olkalaukku","Silkkihuivi","Baskeri","Villahuivi","Nahkavyö","Suorat housut","Pliseerattu hame","Jakku","Liivi","Iltapuku","Toppatakki","Neuletakki","Kauluspaita","Samettiblazer","Mohairneule"];
 const ADJS = ["sininen","musta","ruskea","viininpunainen","beige","vihreä","kerma","harmaa","vintage","kuvioitu"];
 const EMOJI = {Villakangastakki:"🧥",Nahkatakki:"🧥",Farkkutakki:"🧥",Trenssitakki:"🧥",Toppatakki:"🧥",Kashmirneule:"🧶",Villapaita:"🧶",Neuletakki:"🧶",Mohairneule:"🧶",Silkkipusero:"👚",Kauluspaita:"👔",Pellavamekko:"👗",Maksimekko:"👗",Iltapuku:"👗",Nahkalaukku:"👜",Olkalaukku:"👜",Silkkihuivi:"🧣",Villahuivi:"🧣",Baskeri:"🧢",Nahkavyö:"👖","Suorat housut":"👖","Pliseerattu hame":"👗",Jakku:"🥻",Liivi:"🦺",Samettiblazer:"🥻"};
@@ -324,22 +437,85 @@ function seed(){
   for(let i=0;i<50;i++){
     const noun=NOUNS[Math.floor(r()*NOUNS.length)], adj=ADJS[Math.floor(r()*ADJS.length)];
     const sold=r()<0.18;
+    const name=noun+", "+adj;
+    const cost=Math.round(12+r()*70);                 // omakustannehinta
+    const sale=Math.round(cost*(1.8+r()*1.2));        // myyntihinta (kate päälle)
     products.push({
-      id:makeId(r), name:noun+", "+adj, batch:"2026-17",
+      id:makeId(r), name, batch:"2026-17",
+      groupId:groupForName(name),
+      supplierId:SUPPLIERS_SEED[Math.floor(r()*SUPPLIERS_SEED.length)].id,
+      costPrice:cost, salePrice:sale,
       location:LOCATIONS[Math.floor(r()*LOCATIONS.length)],
       status:sold?"sold":"store",
-      soldPrice:sold?Math.round(20+r()*120):null,
+      soldPrice:sold?sale:null,
       hasPhoto:r()<0.4, showName:true,
       info:r()<0.3?"Koko "+["S","M","L","38","40"][Math.floor(r()*5)]:"",
       grad:GRADS[Math.floor(r()*GRADS.length)]
     });
   }
-  return {products, batches:["2026-17"], inv:null, invHistory:{}, seq:1};
+  // Myyntipisteet objekteina (Hallinta-näkymää varten). LOCATIONS pysyy yhteensopivuuden vuoksi.
+  const salesPoints=LOCATIONS.map((l,i)=>({id:"loc-"+i,name:l,address:"",note:""}));
+  // Esimerkkimyyntejä ~6 kk ajalta raporttia varten
+  const sales=seedSales(r,products,salesPoints);
+  return {
+    products,
+    batches:["2026-17"],
+    groups:GROUPS_SEED.map(g=>({...g})),
+    suppliers:SUPPLIERS_SEED.map(s=>({...s})),
+    salesPoints,
+    sales,
+    inv:null, invHistory:{}, seq:1
+  };
+}
+// Luo realistisia esimerkkimyyntejä viimeisen ~6 kk ajalta eri pisteissä ja ryhmissä
+function seedSales(r,products,salesPoints){
+  const sales=[];
+  const now=Date.now(), sixMonths=183*24*3600*1000;
+  const n=140;
+  for(let i=0;i<n;i++){
+    const tmpl=products[Math.floor(r()*products.length)];
+    const sp=salesPoints[Math.floor(r()*salesPoints.length)];
+    const ts=now-Math.floor(r()*sixMonths);
+    const cost=tmpl.costPrice, sale=tmpl.salePrice;
+    sales.push({
+      id:"sale-"+i,
+      date:new Date(ts).toISOString().slice(0,10),
+      locId:sp.id,
+      groupId:tmpl.groupId,
+      name:tmpl.name,
+      costPrice:cost,
+      salePrice:sale
+    });
+  }
+  return sales;
 }
 let S;
-try{S=JSON.parse(localStorage.getItem("invProto"))||seed()}catch(e){S=seed()}
-function save(){localStorage.setItem("invProto",JSON.stringify(S))}
+try{S=JSON.parse(localStorage.getItem("invProto_v2"))||seed()}catch(e){S=seed()}
+ensureState();
+function ensureState(){
+  if(!S||typeof S!=="object"){S=seed();return;}
+  if(!Array.isArray(S.products))S.products=[];
+  if(!Array.isArray(S.batches))S.batches=["2026-17"];
+  if(!Array.isArray(S.groups)||!S.groups.length)S.groups=GROUPS_SEED.map(g=>({...g}));
+  if(!Array.isArray(S.suppliers)||!S.suppliers.length)S.suppliers=SUPPLIERS_SEED.map(s=>({...s}));
+  if(!Array.isArray(S.salesPoints)||!S.salesPoints.length)S.salesPoints=LOCATIONS.map((l,i)=>({id:"loc-"+i,name:l,address:"",note:""}));
+  if(!Array.isArray(S.sales))S.sales=[];
+  if(!S.invHistory)S.invHistory={};
+  if(typeof S.seq!=="number")S.seq=1;
+  // Täydennä tuotteilta puuttuvat kentät (vanha tallennettu tila)
+  S.products.forEach(p=>{
+    if(!p.groupId)p.groupId=groupForName(p.name);
+    if(!p.supplierId)p.supplierId=S.suppliers[0]&&S.suppliers[0].id;
+    if(typeof p.costPrice!=="number")p.costPrice=Math.round(20+Math.random()*60);
+    if(typeof p.salePrice!=="number")p.salePrice=Math.round(p.costPrice*2.2);
+  });
+}
+function save(){localStorage.setItem("invProto_v2",JSON.stringify(S))}
+function uid(pfx){return pfx+"-"+(Date.now().toString(36))+Math.floor(Math.random()*1e4).toString(36)}
 function byId(id){return S.products.find(p=>p.id===id)}
+function groupName(id){const g=(S.groups||[]).find(g=>g.id===id);return g?g.name:"—"}
+function supplierName(id){const s=(S.suppliers||[]).find(s=>s.id===id);return s?s.name:"—"}
+function locName(id){const l=(S.salesPoints||[]).find(l=>l.id===id);return l?l.name:"—"}
 function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
 /* ====================== QR ====================== */
@@ -364,7 +540,8 @@ function qrSvg(text){
 function prodUrl(id){return "https://inventaario.forhome.fi/t/"+id}
 
 /* ====================== NAVIGAATIO ====================== */
-const TABS=[["home","Yleiskuva"],["receive","📦 Vastaanotto"],["products","👗 Tuotteet"],["labels","🏷️ Tarrat"],["inventory","📱 Inventaario"],["sales","💰 Myynti"],["reports","📊 Raportit"]];
+// Myynti-välilehti piilotettu navigaatiosta (myyntidata jää seediin raporttia varten).
+const TABS=[["home","Yleiskuva"],["receive","📦 Vastaanotto"],["products","👗 Tuotteet"],["labels","🏷️ Tarrat"],["inventory","📱 Inventaario"],/*["sales","💰 Myynti"],*/["reports","📊 Raportit"],["admin","⚙️ Hallinta"]];
 function go(tab){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   document.getElementById("view-"+tab).classList.add("active");
@@ -374,6 +551,7 @@ function go(tab){
   if(tab==="inventory")renderInv();
   if(tab==="sales")renderSales();
   if(tab==="reports")renderReports();
+  if(tab==="admin")renderAdmin();
   window.scrollTo(0,0);
 }
 document.getElementById("nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" onclick="go('${k}')">${l}</button>`).join("");
@@ -385,11 +563,26 @@ const RCV_SAMPLE=[
   ["Farkkutakki, vintage",false],["Iltapuku, viininpunainen",false]
 ];
 let rcvDraft=[];
+function rcvDefaultBatch(){
+  // ehdota seuraavaa erätunnusta muodossa VVVV-NN
+  const last=S.batches[S.batches.length-1]||"2026-17";
+  const m=/^(\d{4})-(\d+)$/.exec(last);
+  if(m)return m[1]+"-"+String(parseInt(m[2],10)+1).padStart(2,"0");
+  return "2026-18";
+}
+function rcvFillStep1(){
+  document.getElementById("rcvSupplier").innerHTML=S.suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  const b=document.getElementById("rcvBatch");
+  if(!b.value)b.value=rcvDefaultBatch();
+}
 function rcvStep(n){
   for(let i=1;i<=4;i++)document.getElementById("rcvStep"+i).style.display=i===n?"":"none";
-  const names=["Lataus","AI-luku","Tarkistus","Valmis"];
+  if(n===1)rcvFillStep1();
+  const names=["Erän tiedot","AI-luku","Tarkistus","Valmis"];
+  // AI-luku-askel ohitetaan visuaalisesti manuaalisessa polussa, mutta numerointi pysyy samana
   document.getElementById("rcvSteps").innerHTML=names.map((nm,i)=>`<span class="${i+1<=n?"on":""}"><b>${i+1}</b> ${nm}</span>`).join("");
 }
+function rcvNewRow(name,low){return {name:name||"",groupId:groupForName(name||""),cost:"",sale:"",info:"",showName:true,photo:false,low:!!low};}
 function rcvScan(){
   rcvStep(2);
   const msgs=["Tunnistetaan asiakirjan rakennetta…","Poimitaan tuoterivejä…","Tunnistetaan nimiä ja määriä…","Viimeistellään…"];
@@ -399,42 +592,55 @@ function rcvScan(){
     document.getElementById("rcvProg").style.width=Math.min(p,100)+"%";
     document.getElementById("rcvScanMsg").textContent=msgs[Math.min(Math.floor(p/28),3)];
     if(p>=100){clearInterval(t);
-      rcvDraft=RCV_SAMPLE.map(([name,low])=>({name,info:"",showName:true,photo:false,low}));
+      rcvDraft=RCV_SAMPLE.map(([name,low])=>rcvNewRow(name,low));
+      document.getElementById("rcvCheckHint").innerHTML='Tekoäly poimi lähetteeltä <b id="rcvCount">'+rcvDraft.length+'</b> riviä. Keltaisella merkityt rivit luettiin epävarmasti — tarkista ne. Valitse jokaiselle tuoteryhmä ja aseta omakustanne- ja myyntihinta.';
       rcvRender(); rcvStep(3);
-      document.getElementById("rcvCount").textContent=rcvDraft.length;
     }
   },350);
 }
+function rcvManual(){
+  rcvDraft=[rcvNewRow("",false)];
+  document.getElementById("rcvCheckHint").innerHTML='Lisää tuoterivit käsin. Anna jokaiselle nimi, tuoteryhmä sekä omakustanne- ja myyntihinta. Käytä "+ Lisää rivi käsin" -nappia uusille riveille.';
+  rcvRender(); rcvStep(3);
+}
+function rcvGroupOptions(sel){return S.groups.map(g=>`<option value="${g.id}" ${g.id===sel?"selected":""}>${esc(g.name)}</option>`).join("");}
 function rcvRender(){
   document.getElementById("rcvRows").innerHTML=rcvDraft.map((r,i)=>`
     <tr class="${r.low?"conf-low":""}">
       <td>${i+1}${r.low?' <span class="badge warn">tarkista</span>':""}</td>
       <td><input type="text" value="${esc(r.name)}" onchange="rcvDraft[${i}].name=this.value"></td>
+      <td><select onchange="rcvDraft[${i}].groupId=this.value" style="padding:6px 8px">${rcvGroupOptions(r.groupId)}</select></td>
+      <td><input type="number" min="0" step="0.01" value="${r.cost}" placeholder="0" style="width:90px" onchange="rcvDraft[${i}].cost=this.value"></td>
+      <td><input type="number" min="0" step="0.01" value="${r.sale}" placeholder="0" style="width:90px" onchange="rcvDraft[${i}].sale=this.value"></td>
       <td><input type="text" placeholder="esim. koko, materiaali…" value="${esc(r.info)}" onchange="rcvDraft[${i}].info=this.value"></td>
       <td style="text-align:center"><input type="checkbox" ${r.showName?"checked":""} onchange="rcvDraft[${i}].showName=this.checked"></td>
       <td>${r.photo
-          ?'<span class="badge sold">📷 Kuva lisätty · AI-mallikuva ✓</span> <button class="btn ghost small" onclick="rcvDraft['+i+'].photo=false;rcvRender()">✕</button>'
-          :'<button class="btn ghost small" onclick="rcvDraft['+i+'].photo=true;rcvRender()">📷 Ota kuva</button>'}</td>
+          ?'<span class="badge sold">📷 ✓</span> <button class="btn ghost small" onclick="rcvDraft['+i+'].photo=false;rcvRender()">✕</button>'
+          :'<button class="btn ghost small" onclick="rcvDraft['+i+'].photo=true;rcvRender()">📷</button>'}</td>
       <td><button class="btn ghost small" onclick="rcvDraft.splice(${i},1);rcvRender()">🗑️</button></td>
     </tr>`).join("");
 }
-function rcvAddRow(){rcvDraft.push({name:"",info:"",showName:true,photo:false,low:false});rcvRender()}
+function rcvAddRow(){rcvDraft.push(rcvNewRow("",false));rcvRender()}
 function rcvConfirm(){
-  const batch="2026-18";
+  const batch=(document.getElementById("rcvBatch").value||rcvDefaultBatch()).trim();
+  const supplierId=document.getElementById("rcvSupplier").value||(S.suppliers[0]&&S.suppliers[0].id);
   if(!S.batches.includes(batch))S.batches.push(batch);
   const r=rng(Date.now()&0x7fffffff);
   let n=0;
   rcvDraft.forEach(d=>{
     if(!d.name.trim())return;
-    S.products.push({id:makeId(r),name:d.name.trim(),batch,location:"Helsinki Kamppi",status:"store",soldPrice:null,
+    S.products.push({id:makeId(r),name:d.name.trim(),batch,
+      groupId:d.groupId||groupForName(d.name),supplierId,
+      costPrice:parseFloat(d.cost)||0,salePrice:parseFloat(d.sale)||0,
+      location:"Helsinki Kamppi",status:"store",soldPrice:null,
       hasPhoto:d.photo,showName:d.showName,info:d.info.trim(),grad:GRADS[Math.floor(r()*GRADS.length)]});
     n++;
   });
   save();
-  document.getElementById("rcvDoneMsg").innerHTML=`Erä <b>${batch}</b>: ${n} tuotetta luotu ja QR-koodit generoitu. Tuotteet kirjattiin vastaanottopisteeseen (Helsinki Kamppi) — sijainti päivittyy kun tuote inventoidaan myyntipisteessä.`;
+  document.getElementById("rcvDoneMsg").innerHTML=`Erä <b>${esc(batch)}</b> (${esc(supplierName(supplierId))}): ${n} tuotetta luotu ja QR-koodit generoitu. Tuotteet kirjattiin vastaanottopisteeseen (Helsinki Kamppi) — sijainti päivittyy kun tuote inventoidaan myyntipisteessä.`;
   rcvStep(4);
 }
-function rcvReset(){rcvDraft=[];rcvStep(1)}
+function rcvReset(){rcvDraft=[];document.getElementById("rcvBatch").value="";rcvStep(1)}
 rcvStep(1);
 
 /* ====================== TUOTTEET ====================== */
@@ -675,7 +881,100 @@ function renderReports(){
       <details open><summary>${loc} — ${h.missing.length} kpl (inventoitu ${h.date})</summary>
       ${h.missing.map(id=>{const p=byId(id);return p?`<div class="listline"><span>${esc(p.name)}</span><code>${p.id}</code></div>`:""}).join("")}</details>`).join("")
     :`<h2>Puuttuvat tuotteet</h2><p class="hint">Ei puuttuvia tuotteita — tai yhtään inventaariota ei ole vielä tehty. Tee inventaario 📱-välilehdellä, niin puuttuvat listautuvat tähän.</p>`;
+  renderSalesReport();
 }
+
+/* ====================== HALLINTA ====================== */
+function renderAdmin(){
+  document.getElementById("admLocList").innerHTML=S.salesPoints.length
+    ? S.salesPoints.map(l=>`<div class="listline"><span><b>${esc(l.name)}</b>${l.address?'<br><span style="font-size:12px;color:var(--muted)">'+esc(l.address)+'</span>':""}${l.note?'<br><span style="font-size:12px;color:var(--muted)">📝 '+esc(l.note)+'</span>':""}</span></div>`).join("")
+    : '<p class="hint">Ei myyntipisteitä.</p>';
+  document.getElementById("admSupList").innerHTML=S.suppliers.length
+    ? S.suppliers.map(s=>`<div class="listline"><span><b>${esc(s.name)}</b>${s.contact?'<br><span style="font-size:12px;color:var(--muted)">'+esc(s.contact)+'</span>':""}${s.email?'<br><span style="font-size:12px;color:var(--muted)">✉️ '+esc(s.email)+'</span>':""}</span></div>`).join("")
+    : '<p class="hint">Ei toimittajia.</p>';
+  document.getElementById("admGrpList").innerHTML=S.groups.length
+    ? S.groups.map(g=>`<div class="listline"><span>${esc(g.name)}</span><code>${esc(g.id)}</code></div>`).join("")
+    : '<p class="hint">Ei tuoteryhmiä.</p>';
+}
+function admAddLoc(){
+  const name=document.getElementById("admLocName").value.trim();
+  if(!name){alert("Anna myyntipisteen nimi.");return;}
+  S.salesPoints.push({id:uid("loc"),name,address:document.getElementById("admLocAddr").value.trim(),note:document.getElementById("admLocNote").value.trim()});
+  save();
+  document.getElementById("admLocName").value="";document.getElementById("admLocAddr").value="";document.getElementById("admLocNote").value="";
+  renderAdmin();
+}
+function admAddSup(){
+  const name=document.getElementById("admSupName").value.trim();
+  if(!name){alert("Anna toimittajan nimi.");return;}
+  S.suppliers.push({id:uid("s"),name,contact:document.getElementById("admSupContact").value.trim(),email:document.getElementById("admSupEmail").value.trim()});
+  save();
+  document.getElementById("admSupName").value="";document.getElementById("admSupContact").value="";document.getElementById("admSupEmail").value="";
+  renderAdmin();
+}
+function admAddGrp(){
+  const name=document.getElementById("admGrpName").value.trim();
+  if(!name){alert("Anna tuoteryhmän nimi.");return;}
+  S.groups.push({id:uid("g"),name});
+  save();
+  document.getElementById("admGrpName").value="";
+  renderAdmin();
+}
+
+/* ====================== MYYNTIRAPORTTI ====================== */
+let repInit=false;
+function repInitFilters(){
+  // aikaväli: oletus viimeiset 6 kk
+  const to=new Date(), from=new Date(); from.setMonth(from.getMonth()-6);
+  document.getElementById("repFrom").value=from.toISOString().slice(0,10);
+  document.getElementById("repTo").value=to.toISOString().slice(0,10);
+  // tuoteryhmävalinta
+  document.getElementById("repGroup").innerHTML='<option value="">Kaikki tuoteryhmät</option>'+S.groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");
+  // myyntipisteiden checkboxit (oletuksena kaikki)
+  document.getElementById("repLocPicker").innerHTML=S.salesPoints.map(l=>`<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" class="repLocCb" value="${l.id}" checked onchange="renderSalesReport()"> ${esc(l.name)}</label>`).join("");
+  repInit=true;
+}
+function repAllLocs(on){document.querySelectorAll(".repLocCb").forEach(c=>c.checked=on);renderSalesReport();}
+function renderSalesReport(){
+  if(!repInit)repInitFilters();
+  const from=document.getElementById("repFrom").value, to=document.getElementById("repTo").value;
+  const grp=document.getElementById("repGroup").value;
+  const byGroup=document.getElementById("repByGroup").checked;
+  const locIds=Array.from(document.querySelectorAll(".repLocCb:checked")).map(c=>c.value);
+  const rows=S.sales.filter(s=>
+    (!from||s.date>=from)&&(!to||s.date<=to)&&
+    locIds.includes(s.locId)&&
+    (!grp||s.groupId===grp));
+  // summat
+  let totQty=0,totSale=0,totMargin=0;
+  rows.forEach(s=>{totQty++;totSale+=s.salePrice;totMargin+=(s.salePrice-s.costPrice);});
+  document.getElementById("repSalesStats").innerHTML=
+    `<div class="stat"><div class="num">${totQty}</div><div class="lbl">Myyty (kpl)</div></div>
+     <div class="stat"><div class="num">${eur(totSale)}</div><div class="lbl">Myynti yhteensä</div></div>
+     <div class="stat"><div class="num" style="color:var(--green)">${eur(totMargin)}</div><div class="lbl">Kate yhteensä</div></div>
+     <div class="stat"><div class="num">${totSale?Math.round(totMargin/totSale*100):0} %</div><div class="lbl">Kateprosentti</div></div>`;
+  const head=document.getElementById("repSalesHead"), body=document.getElementById("repSalesRows"), foot=document.getElementById("repSalesFoot");
+  if(byGroup){
+    document.getElementById("repSalesTitle").textContent="Myynti myyntipiste × tuoteryhmä";
+    head.innerHTML=`<tr><th>Myyntipiste</th><th>Tuoteryhmä</th><th>Kpl</th><th>Myynti €</th><th>Kate €</th></tr>`;
+    const map={};
+    rows.forEach(s=>{const k=s.locId+"|"+s.groupId;(map[k]=map[k]||{loc:s.locId,grp:s.groupId,qty:0,sale:0,margin:0});map[k].qty++;map[k].sale+=s.salePrice;map[k].margin+=(s.salePrice-s.costPrice);});
+    const arr=Object.values(map).sort((a,b)=>locName(a.loc).localeCompare(locName(b.loc))||groupName(a.grp).localeCompare(groupName(b.grp)));
+    body.innerHTML=arr.length?arr.map(g=>`<tr><td>${esc(locName(g.loc))}</td><td>${esc(groupName(g.grp))}</td><td>${g.qty}</td><td>${eur(g.sale)}</td><td style="color:var(--green)">${eur(g.margin)}</td></tr>`).join("")
+      :'<tr><td colspan="5" style="color:var(--muted)">Ei myyntejä valituilla suodattimilla.</td></tr>';
+    foot.innerHTML=`<tr><th>Yhteensä</th><th></th><th>${totQty}</th><th>${eur(totSale)}</th><th style="color:var(--green)">${eur(totMargin)}</th></tr>`;
+  }else{
+    document.getElementById("repSalesTitle").textContent="Myynti myyntipisteittäin";
+    head.innerHTML=`<tr><th>Myyntipiste</th><th>Kpl</th><th>Myynti €</th><th>Kate €</th><th>Kate-%</th></tr>`;
+    const map={};
+    rows.forEach(s=>{(map[s.locId]=map[s.locId]||{qty:0,sale:0,margin:0});map[s.locId].qty++;map[s.locId].sale+=s.salePrice;map[s.locId].margin+=(s.salePrice-s.costPrice);});
+    const arr=locIds.map(id=>({id,...(map[id]||{qty:0,sale:0,margin:0})})).sort((a,b)=>b.sale-a.sale);
+    body.innerHTML=arr.length?arr.map(g=>`<tr><td>${esc(locName(g.id))}</td><td>${g.qty}</td><td>${eur(g.sale)}</td><td style="color:var(--green)">${eur(g.margin)}</td><td>${g.sale?Math.round(g.margin/g.sale*100):0} %</td></tr>`).join("")
+      :'<tr><td colspan="5" style="color:var(--muted)">Ei valittuja myyntipisteitä.</td></tr>';
+    foot.innerHTML=`<tr><th>Yhteensä</th><th>${totQty}</th><th>${eur(totSale)}</th><th style="color:var(--green)">${eur(totMargin)}</th><th>${totSale?Math.round(totMargin/totSale*100):0} %</th></tr>`;
+  }
+}
+function eur(n){return Math.round(n).toLocaleString("fi-FI")+" €";}
 
 /* ====================== KÄYNNISTYS ====================== */
 go("home");
