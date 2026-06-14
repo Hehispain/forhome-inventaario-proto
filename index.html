@@ -336,6 +336,40 @@
       <tfoot id="repSalesFoot"></tfoot>
     </table>
   </div>
+
+  <!-- INVENTAARIOHISTORIA -->
+  <h1 style="margin-top:36px">Inventaariohistoria</h1>
+  <p class="lead">Kaikki inventaariokierrokset valitulta aikaväliltä — sekä <b>valmiiksi merkityt</b> että <b>keskeneräiset välitallennukset</b>. Suodata aikaväli ja tila; lista päivittyy heti.</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <label style="font-size:13px;color:var(--muted)">Alkupäivä</label>
+        <input type="date" id="invFrom" onchange="renderInvReport()" style="width:100%;margin-top:6px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff">
+      </div>
+      <div>
+        <label style="font-size:13px;color:var(--muted)">Loppupäivä</label>
+        <input type="date" id="invTo" onchange="renderInvReport()" style="width:100%;margin-top:6px;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fff">
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <div style="min-width:200px">
+        <label style="font-size:13px;color:var(--muted)">Tila</label>
+        <select id="invRepStatus" onchange="renderInvReport()" style="width:100%;margin-top:6px">
+          <option value="">Kaikki</option>
+          <option value="completed">Vain valmiit</option>
+          <option value="paused">Vain kesken</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="row" id="invRepStats" style="margin-bottom:14px"></div>
+  <div class="card" style="overflow-x:auto">
+    <h2>Inventaariokierrokset</h2>
+    <table>
+      <thead><tr><th>Päivämäärä</th><th>Myyntipiste</th><th>Tila</th><th>Laskettu / odotettu</th><th>Puuttuu</th></tr></thead>
+      <tbody id="invRepRows"></tbody>
+    </table>
+  </div>
 </section>
 
 <!-- ================= HALLINTA ================= -->
@@ -457,6 +491,8 @@ function seed(){
   const salesPoints=LOCATIONS.map((l,i)=>({id:"loc-"+i,name:l,address:"",note:""}));
   // Esimerkkimyyntejä ~6 kk ajalta raporttia varten
   const sales=seedSales(r,products,salesPoints);
+  // Esimerkki-inventaariokierroksia ~6 kk ajalta (sekä valmiit että kesken)
+  const inventories=seedInventories(r,salesPoints);
   return {
     products,
     batches:["2026-17"],
@@ -464,8 +500,46 @@ function seed(){
     suppliers:SUPPLIERS_SEED.map(s=>({...s})),
     salesPoints,
     sales,
+    inventories,
     inv:null, invHistory:{}, seq:1
   };
+}
+// Luo ~12 esimerkki-inventaariokierrosta eri pisteille ~6 kk ajalta.
+// Suurin osa "completed" (valmis), 2-3 kpl "paused" (kesken/välitallennettu).
+function seedInventories(r,salesPoints){
+  const list=[];
+  const now=Date.now(), day=24*3600*1000;
+  // 2-3 kpl keskeneräisiä eri päiviltä
+  const pausedDaysAgo=[3,11,26];
+  pausedDaysAgo.forEach((d,i)=>{
+    const sp=salesPoints[Math.floor(r()*salesPoints.length)];
+    const expected=Math.round(34+r()*22);
+    const counted=Math.round(expected*(0.25+r()*0.45)); // selvästi kesken
+    list.push({
+      id:"inv-p-"+i,
+      locationName:sp.name,
+      date:new Date(now-d*day).toISOString().slice(0,10),
+      status:"paused",
+      counted, expected, missing:0
+    });
+  });
+  // 11 kpl valmiita eri pisteille eri päiviltä viimeisen ~6 kk ajalta
+  for(let i=0;i<11;i++){
+    const sp=salesPoints[Math.floor(r()*salesPoints.length)];
+    const daysAgo=Math.floor(6+r()*176); // n. 6 vrk – 6 kk
+    const expected=Math.round(38+r()*26);
+    // useimmiten täysmäärä, joillain puuttuu muutama
+    const missing=r()<0.45?Math.round(1+r()*4):0;
+    const counted=expected-missing;
+    list.push({
+      id:"inv-c-"+i,
+      locationName:sp.name,
+      date:new Date(now-daysAgo*day).toISOString().slice(0,10),
+      status:"completed",
+      counted, expected, missing
+    });
+  }
+  return list;
 }
 // Luo realistisia esimerkkimyyntejä viimeisen ~6 kk ajalta eri pisteissä ja ryhmissä
 function seedSales(r,products,salesPoints){
@@ -500,6 +574,7 @@ function ensureState(){
   if(!Array.isArray(S.suppliers)||!S.suppliers.length)S.suppliers=SUPPLIERS_SEED.map(s=>({...s}));
   if(!Array.isArray(S.salesPoints)||!S.salesPoints.length)S.salesPoints=LOCATIONS.map((l,i)=>({id:"loc-"+i,name:l,address:"",note:""}));
   if(!Array.isArray(S.sales))S.sales=[];
+  if(!Array.isArray(S.inventories))S.inventories=seedInventories(rng(7),S.salesPoints);
   if(!S.invHistory)S.invHistory={};
   if(typeof S.seq!=="number")S.seq=1;
   // Täydennä tuotteilta puuttuvat kentät (vanha tallennettu tila)
@@ -807,7 +882,21 @@ function invAccept(id,silent){
 }
 function invOffline(on){S.inv.offline=on;if(!on)S.inv.queue=0;save();renderInv()}
 function invPause(){
-  alert("Inventaario tallennettu. Voit sulkea sovelluksen — jatko alkaa tästä kohdasta, vaikka jatkaisit vasta huomenna toisessa myyntipisteessä käynnin jälkeen.\n\n(Demossa: avaa Inventaario-välilehti uudelleen niin näet että tilanne säilyi.)");
+  const inv=S.inv;
+  if(inv){
+    const pool=invStorePool(inv.location);
+    const counted=inv.counted.map(c=>c.id).length;
+    // Kirjaa keskeneräinen inventaario raporttiin (välitallennus)
+    S.inventories.push({
+      id:uid("inv"),
+      locationName:inv.location,
+      date:new Date().toISOString().slice(0,10),
+      status:"paused",
+      counted, expected:pool.length, missing:0
+    });
+    save();
+  }
+  alert("Inventaario tallennettu. Voit sulkea sovelluksen — jatko alkaa tästä kohdasta, vaikka jatkaisit vasta huomenna toisessa myyntipisteessä käynnin jälkeen.\n\n(Demossa: avaa Inventaario-välilehti uudelleen niin näet että tilanne säilyi. Keskeneräinen kierros näkyy myös Raportit-välilehden inventaariohistoriassa.)");
   go("home");
 }
 function invFinish(){
@@ -815,6 +904,14 @@ function invFinish(){
   const countedIds=inv.counted.map(c=>c.id);
   const missing=pool.filter(p=>!countedIds.includes(p.id));
   S.invHistory[inv.location]={date:new Date().toLocaleDateString("fi-FI"),counted:countedIds.length,total:pool.length,missing:missing.map(m=>m.id)};
+  // Kirjaa valmis inventaario raportin inventaariohistoriaan
+  S.inventories.push({
+    id:uid("inv"),
+    locationName:inv.location,
+    date:new Date().toISOString().slice(0,10),
+    status:"completed",
+    counted:countedIds.length, expected:pool.length, missing:missing.length
+  });
   S.inv=null;save();
   alert(`Inventaario valmis: ${inv.location}\nLaskettu ${countedIds.length}/${pool.length}\nPuuttuu ${missing.length} kpl — katso Raportit.`);
   go("reports");
@@ -882,6 +979,7 @@ function renderReports(){
       ${h.missing.map(id=>{const p=byId(id);return p?`<div class="listline"><span>${esc(p.name)}</span><code>${p.id}</code></div>`:""}).join("")}</details>`).join("")
     :`<h2>Puuttuvat tuotteet</h2><p class="hint">Ei puuttuvia tuotteita — tai yhtään inventaariota ei ole vielä tehty. Tee inventaario 📱-välilehdellä, niin puuttuvat listautuvat tähän.</p>`;
   renderSalesReport();
+  renderInvReport();
 }
 
 /* ====================== HALLINTA ====================== */
@@ -975,6 +1073,41 @@ function renderSalesReport(){
   }
 }
 function eur(n){return Math.round(n).toLocaleString("fi-FI")+" €";}
+
+/* ====================== INVENTAARIOHISTORIA ====================== */
+let invRepInit=false;
+function invRepInitFilters(){
+  // aikaväli: oletus viimeiset 6 kk
+  const to=new Date(), from=new Date(); from.setMonth(from.getMonth()-6);
+  document.getElementById("invFrom").value=from.toISOString().slice(0,10);
+  document.getElementById("invTo").value=to.toISOString().slice(0,10);
+  invRepInit=true;
+}
+function renderInvReport(){
+  if(!invRepInit)invRepInitFilters();
+  const from=document.getElementById("invFrom").value, to=document.getElementById("invTo").value;
+  const st=document.getElementById("invRepStatus").value;
+  const rows=(S.inventories||[]).filter(iv=>
+    (!from||iv.date>=from)&&(!to||iv.date<=to)&&
+    (!st||iv.status===st))
+    .sort((a,b)=>b.date.localeCompare(a.date)); // uusin ensin
+  const done=rows.filter(iv=>iv.status==="completed").length;
+  const paused=rows.filter(iv=>iv.status==="paused").length;
+  document.getElementById("invRepStats").innerHTML=
+    `<div class="stat"><div class="num">${rows.length}</div><div class="lbl">Inventaariota</div></div>
+     <div class="stat"><div class="num" style="color:var(--green)">${done}</div><div class="lbl">Valmiit</div></div>
+     <div class="stat"><div class="num" style="color:var(--amber)">${paused}</div><div class="lbl">Kesken</div></div>`;
+  document.getElementById("invRepRows").innerHTML=rows.length?rows.map(iv=>{
+    const badge=iv.status==="completed"
+      ?'<span class="badge sold">Valmis</span>'
+      :'<span class="badge warn">Kesken</span>';
+    const miss=iv.status==="completed"
+      ?(iv.missing>0?'<span class="badge missing">'+iv.missing+' kpl</span>':'<span class="badge sold">0</span>')
+      :'<span style="color:var(--muted)">—</span>';
+    return `<tr><td>${esc(iv.date)}</td><td>${esc(iv.locationName)}</td><td>${badge}</td>
+      <td>${iv.counted}/${iv.expected}</td><td>${miss}</td></tr>`;
+  }).join(""):'<tr><td colspan="5" style="color:var(--muted)">Ei inventaarioita valitulla aikavälillä.</td></tr>';
+}
 
 /* ====================== KÄYNNISTYS ====================== */
 go("home");
